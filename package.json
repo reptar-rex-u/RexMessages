@@ -1,7 +1,7 @@
 {
   "name": "rexmessages",
   "productName": "RexMessages",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Google Messages for web wrapped as a Windows app with quick-reply popups and a photo gallery",
   "author": "Rex",
   "license": "MIT",
@@ -12,6 +12,7 @@
     "start": "electron-vite preview",
     "build": "npm run typecheck && electron-vite build",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test:popup": "npm run build && electron scripts/test-popup.cjs",
     "build:icons": "node scripts/build-icons.mjs",
     "dist": "npm run build && electron-builder --win nsis --publish never",
     "release": "node scripts/release.mjs"

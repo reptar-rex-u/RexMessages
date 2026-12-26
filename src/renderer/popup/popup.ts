@@ -77,13 +77,15 @@ function time(ts: number): string {
 }
 
 function report(): void {
-  requestAnimationFrame(() => {
-    if (!cards.size) {
-      window.rex.empty()
-      return
-    }
-    window.rex.resize(Math.ceil(stack.getBoundingClientRect().height))
-  })
+  if (!cards.size) {
+    // Hiding under the pointer can skip mouseleave.
+    hovering = false
+    window.rex.empty()
+    return
+  }
+  // Resize also shows the window. A hidden window can suspend animation
+  // frames until it is shown, so the request must not wait for a repaint.
+  window.rex.resize(Math.ceil(stack.getBoundingClientRect().height))
 }
 
 function removeCard(id: number): void {

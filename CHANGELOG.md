@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5 - 2026-12-25
+
+- Fixed popups failing to reopen after a quick reply. New messages from the same person or another conversation can show normally without restarting.
+- Fixed popup timers getting stuck if the mouse pointer was over the previous card when it closed.
+
 ## 0.1.4 - 2026-10-10
 
 - Update checks start 5 seconds after launch instead of 15

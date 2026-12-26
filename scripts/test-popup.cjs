@@ -52,6 +52,19 @@ async function test() {
     assert.deepEqual(replies.at(-1), { id, sender, text: 'Test reply' })
     console.log('Popup ' + id + ' shown, replied, and hidden')
   }
+
+  const shown = once(win, 'show', { signal: AbortSignal.timeout(4000) })
+  page.send('popup:add', { id: 4, sender: 'Pat', body: 'Hover test', receivedAt: Date.now() })
+  await shown
+  await page.executeJavaScript(`document.querySelector('.card').dispatchEvent(new MouseEvent('mouseenter'))`)
+  page.send('popup:remove', 4)
+  await new Promise((resolve) => setTimeout(resolve, 2500))
+  assert.equal(win.isVisible(), true, 'hovered card should remain visible past its timer and notification close')
+  assert.equal(await page.executeJavaScript('document.querySelector(".body")?.textContent'), 'Hover test')
+  const hidden = once(win, 'hide', { signal: AbortSignal.timeout(4000) })
+  await page.executeJavaScript(`document.querySelector('.card').dispatchEvent(new MouseEvent('mouseleave'))`)
+  await hidden
+  console.log('Popup 4 stayed open while hovered and expired after pointer left')
 }
 
 app.whenReady().then(test).then(() => app.exit(0), (err) => {

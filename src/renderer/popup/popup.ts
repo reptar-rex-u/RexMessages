@@ -13,12 +13,12 @@ interface Card {
   sendBtn: HTMLButtonElement
   remaining: number
   state: CardState
+  hovered: boolean
 }
 
 const stack = document.getElementById('stack')!
 const cards = new Map<number, Card>()
 let settings: PopupSettings = { sound: true, popupSeconds: 8 }
-let hovering = false
 let audio: AudioContext | null = null
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, textContent?: string): HTMLElementTagNameMap[K] {
@@ -78,8 +78,6 @@ function time(ts: number): string {
 
 function report(): void {
   if (!cards.size) {
-    // Hiding under the pointer can skip mouseleave.
-    hovering = false
     window.rex.empty()
     return
   }
@@ -101,6 +99,10 @@ function removeCard(id: number): void {
 
 function isBusy(card: Card): boolean {
   return card.state === 'sending' || document.activeElement === card.input || card.input.value.trim() !== ''
+}
+
+function isHovered(card: Card): boolean {
+  return card.hovered || card.el.matches(':hover')
 }
 
 async function send(card: Card): Promise<void> {
@@ -170,8 +172,11 @@ function addCard(msg: IncomingMessage): void {
 
   root.append(head, body, row, footer)
 
-  const card: Card = { msg, el: root, input, status, sendBtn, remaining: settings.popupSeconds * 1000, state: 'idle' }
+  const card: Card = { msg, el: root, input, status, sendBtn, remaining: settings.popupSeconds * 1000, state: 'idle', hovered: false }
   cards.set(msg.id, card)
+
+  root.addEventListener('mouseenter', () => { card.hovered = true })
+  root.addEventListener('mouseleave', () => { card.hovered = false })
 
   close.onclick = () => removeCard(msg.id)
   body.onclick = () => openChat(card)
@@ -202,16 +207,13 @@ function addCard(msg: IncomingMessage): void {
 }
 
 setInterval(() => {
-  if (hovering) return
   for (const card of cards.values()) {
-    if (card.state === 'sent' || isBusy(card)) continue
+    if (card.state === 'sent' || isBusy(card) || isHovered(card)) continue
     card.remaining -= TICK_MS
     if (card.remaining <= 0) removeCard(card.msg.id)
   }
 }, TICK_MS)
 
-document.addEventListener('mouseenter', () => (hovering = true))
-document.addEventListener('mouseleave', () => (hovering = false))
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && document.activeElement === document.body) {
     const first = cards.keys().next()
@@ -225,5 +227,5 @@ window.rex.onSettings((s) => {
 window.rex.onAdd(addCard)
 window.rex.onRemove((id) => {
   const card = cards.get(id)
-  if (card && card.state === 'idle' && !isBusy(card)) removeCard(id)
+  if (card && card.state === 'idle' && !isBusy(card) && !isHovered(card)) removeCard(id)
 })

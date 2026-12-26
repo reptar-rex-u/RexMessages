@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6 - 2026-12-25
+
+- Keep a quick reply card visible while the pointer is over it, including when Google closes its underlying notification. Resume the timeout after the pointer leaves.
+
 ## 0.1.5 - 2026-12-25
 
 - Fixed popups failing to reopen after a quick reply. New messages from the same person or another conversation can show normally without restarting.
